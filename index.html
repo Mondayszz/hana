@@ -386,7 +386,8 @@ const fairies=[['#ff7eb6','#ffd1e6','#c2415f'],['#7fd4ff','#d8f4ff','#b6e05a'],[
 let party=0;
 (function fly(now){
   requestAnimationFrame(fly);
-  const on=!$('view').hidden;$('fairies').hidden=!on;
+  const on=!$('view').hidden&&$('letter').hidden;$('fairies').hidden=!on;
+  if(!$('letter').hidden&&!$('view').hidden&&now-party>5000){party=now;fireworks(true)}
   if(!on)return;
   const open=!$('letter').hidden,T=(now||0)/1000;
   const r=$(open?'letter':'lantern').getBoundingClientRect();
