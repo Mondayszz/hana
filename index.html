@@ -189,7 +189,7 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 
 <script>
 const $=id=>document.getElementById(id);
-const show=id=>(clearTimeout(window.pawT),document.getElementById('paw').classList.remove('on'),0)||['write','done','view'].forEach(s=>$(s).hidden=s!==id);
+const show=id=>(window.stopSong&&stopSong(),clearTimeout(window.pawT),document.getElementById('paw').classList.remove('on'),0)||['write','done','view'].forEach(s=>$(s).hidden=s!==id);
 const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unpack=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 const today=new Date(), next=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
@@ -210,6 +210,7 @@ function open_(data,preview){
     if(!s){ready=true;clearInterval(timer);$('paw').classList.remove('on');$('clock').textContent='';$('hint').textContent='It’s time. Tap to open it.';}
   };
   timer=setInterval(tick,250);tick();
+  setTimeout(()=>{if(window.startWaiting){waiting.currentTime=0;startWaiting()}},0);
   L.onclick=()=>{
     if(!ready){L.className='';void L.offsetWidth;L.className='no';knock();$('hint').textContent='Not yet. Come back at midnight.';
       if(++taps>=3){
@@ -219,7 +220,7 @@ function open_(data,preview){
         clearTimeout(window.pawT);window.pawT=setTimeout(()=>p.classList.remove('on'),2500);
       }
       return}
-    ready=false;L.className='open';crack();setTimeout(fireworks,450);
+    ready=false;L.className='open';waiting.pause();playSong();crack();setTimeout(fireworks,450);
     setTimeout(()=>{L.hidden=true;$('hint').textContent='';write_(data.m+(data.f?'\n'+data.f:''));$('letter').hidden=false},still?0:2600);
   };
   L.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();L.click()}};
@@ -294,6 +295,26 @@ function crack(){
     });
   }catch(e){}
 }
+var song=new Audio('song.mp3');song.loop=true;
+var tune;
+var waiting=new Audio('wait.mp3');waiting.loop=true;waiting.volume=.5;
+function startWaiting(){
+  const locked=!document.getElementById('view').hidden&&!document.getElementById('lantern').classList.contains('open');
+  if(locked&&waiting.paused){const p=waiting.play();if(p)p.catch(()=>{})}
+}
+['pointerdown','keydown'].forEach(e=>addEventListener(e,startWaiting));
+function musicBox(){
+  const notes=[72,76,79,76,74,77,81,77,76,79,84,79,77,74,71,72];
+  let i=0;clearInterval(tune);
+  tune=setInterval(()=>{
+    const f=440*Math.pow(2,(notes[i%16]-69)/12);
+    tone('sine',f,f,0,1.4,.14);tone('sine',f*2,f*2,0,.6,.03);
+    if(i%4==0){const b=f/4;tone('triangle',b,b,0,1.6,.08)}
+    i++;
+  },420);
+}
+function playSong(){song.currentTime=0;song.volume=.8;song.play().catch(musicBox)}
+function stopSong(){if(song)song.pause();if(waiting)waiting.pause();clearInterval(tune)}
 function sound(){
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
