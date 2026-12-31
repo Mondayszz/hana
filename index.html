@@ -131,6 +131,11 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 #paw svg{filter:drop-shadow(8px 14px 10px #000a)}
 #letter{animation:popup3d 1.2s cubic-bezier(.2,1.4,.5,1)!important}
 @keyframes popup3d{from{opacity:0;transform:perspective(800px) translateY(-80px) rotateX(-85deg) scale(.3)}}
+#fairies{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.fairy{position:absolute;left:0;top:0;width:58px;overflow:visible;shape-rendering:crispEdges}
+.wing{transform-origin:8px 7px;animation:flap .18s ease-in-out infinite alternate}
+.wing.r{transform-origin:8px 7px}
+@keyframes flap{to{transform:scaleX(.55)}}
 </style>
 </head>
 <body>
@@ -173,25 +178,7 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 </section>
 </main>
 <div id="pop" role="dialog" aria-modal="true" hidden><div><p id="popText"></p><button id="ok">OK</button></div></div>
-<div id="friends" aria-hidden="true"><svg class="kit a" viewBox="0 0 180 200">
-<g class="tail" fill="none" stroke-linecap="round"><path stroke="#4a302b" stroke-width="24" d="M125 172C178 180 172 128 153 112"/><path stroke="#f5a14f" stroke-width="16" d="M125 172C178 180 172 128 153 112"/></g>
-<path fill="#f5a14f" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M50 115Q30 196 60 192H120Q150 196 130 115Z"/><ellipse cx="90" cy="158" rx="23" ry="31" fill="#fff6ea"/>
-<g class="head"><path fill="#f5a14f" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M30 72L30 12L66 33Q90 25 114 33L150 12V72C165 105 140 132 90 132S15 105 30 72Z"/>
-<path fill="#ffb1bf" d="M37 25L57 38L38 52zM143 25L123 38L142 52z"/><path fill="none" stroke="#d9762b" stroke-width="6" stroke-linecap="round" d="M76 38l3 14M90 35v19M104 38l-3 14"/>
-<ellipse cx="90" cy="107" rx="28" ry="19" fill="#fff6ea"/>
-<g class="eyes"><ellipse cx="62" cy="82" rx="13" ry="16" fill="#2c1a18"/><ellipse cx="118" cy="82" rx="13" ry="16" fill="#2c1a18"/><g fill="#fff"><circle cx="67" cy="75" r="5"/><circle cx="123" cy="75" r="5"/><circle cx="58" cy="89" r="2.5"/><circle cx="114" cy="89" r="2.5"/></g></g>
-<g fill="#ff93a8"><ellipse cx="42" cy="102" rx="10" ry="6" opacity=".6"/><ellipse cx="138" cy="102" rx="10" ry="6" opacity=".6"/><path d="M84 98h12l-6 7z"/></g>
-<path fill="none" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M80 111q5 7 10-3q5 10 10 3M36 92L10 87M37 103L13 108M144 92l26-5M143 103l24 5"/></g>
-<g fill="#fff6ea" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="68" cy="186" rx="17" ry="11"/><ellipse cx="112" cy="186" rx="17" ry="11"/></g></svg><svg class="kit b" viewBox="0 0 180 200">
-<g class="tail" fill="none" stroke-linecap="round"><path stroke="#4a302b" stroke-width="24" d="M125 172C178 180 172 128 153 112"/><path stroke="#b4b1bf" stroke-width="16" d="M125 172C178 180 172 128 153 112"/></g>
-<path fill="#b4b1bf" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M50 115Q30 196 60 192H120Q150 196 130 115Z"/><ellipse cx="90" cy="158" rx="23" ry="31" fill="#fff6ea"/>
-<g class="head"><path fill="#b4b1bf" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M30 72L30 12L66 33Q90 25 114 33L150 12V72C165 105 140 132 90 132S15 105 30 72Z"/>
-<path fill="#ffb1bf" d="M37 25L57 38L38 52zM143 25L123 38L142 52z"/><path fill="none" stroke="#7f7b8e" stroke-width="6" stroke-linecap="round" d="M76 38l3 14M90 35v19M104 38l-3 14"/>
-<ellipse cx="90" cy="107" rx="28" ry="19" fill="#fff6ea"/>
-<g class="eyes"><ellipse cx="62" cy="82" rx="13" ry="16" fill="#2c1a18"/><ellipse cx="118" cy="82" rx="13" ry="16" fill="#2c1a18"/><g fill="#fff"><circle cx="67" cy="75" r="5"/><circle cx="123" cy="75" r="5"/><circle cx="58" cy="89" r="2.5"/><circle cx="114" cy="89" r="2.5"/></g></g>
-<g fill="#ff93a8"><ellipse cx="42" cy="102" rx="10" ry="6" opacity=".6"/><ellipse cx="138" cy="102" rx="10" ry="6" opacity=".6"/><path d="M84 98h12l-6 7z"/></g>
-<path fill="none" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M80 111q5 7 10-3q5 10 10 3M36 92L10 87M37 103L13 108M144 92l26-5M143 103l24 5"/></g>
-<g fill="#fff6ea" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="68" cy="186" rx="17" ry="11"/><ellipse cx="112" cy="186" rx="17" ry="11"/></g></svg><svg class="mitt c" viewBox="0 0 120 70"><path fill="#fffaf2" stroke="#4a302b" stroke-width="4" d="M0 12H85C125 8 125 62 85 58H0"/><g fill="#ff93a8"><ellipse cx="80" cy="35" rx="12" ry="14"/><circle cx="101" cy="22" r="6"/><circle cx="106" cy="36" r="6"/><circle cx="101" cy="50" r="6"/></g></svg><svg class="mitt d" viewBox="0 0 120 70"><path fill="#fffaf2" stroke="#4a302b" stroke-width="4" d="M0 12H85C125 8 125 62 85 58H0"/><g fill="#ff93a8"><ellipse cx="80" cy="35" rx="12" ry="14"/><circle cx="101" cy="22" r="6"/><circle cx="106" cy="36" r="6"/><circle cx="101" cy="50" r="6"/></g></svg></div>
+<div id="fairies" aria-hidden="true"></div>
 <div id="paw" aria-hidden="true"><svg viewBox="0 0 150 1400" width="150" height="1400">
 <path fill="#fffaf2" stroke="#4a302b" stroke-width="5" stroke-linejoin="round" d="M38 1400V140C12 128 6 94 20 75C10 45 35 27 52 36C57 6 93 6 98 36C115 27 140 45 130 75C144 94 138 128 112 140V1400Z"/>
 <path fill="#f3a35c" d="M41 230q35 25 68-4v60q-35 22-68 2zM41 370q30 18 68 0v40q-35 20-68 4z"/>
@@ -339,10 +326,10 @@ function sound(){
   }catch(e){}
 }
 const stars=Array.from({length:500},()=>({x:R()*2-1,y:R()*2-1,z:R()}));
-function fireworks(){
-  sound();
+function fireworks(quiet){
+  if(!quiet)sound();
   if(still)return;
-  for(let k=0;k<14;k++)setTimeout(()=>{
+  for(let k=0;k<(quiet?3:14);k++)setTimeout(()=>{
     const px=c.width*(.15+R()*.7),py=c.height*(.1+R()*.5),h=R()*360,v=4+R()*4;
     for(let i=0;i<160;i++){
       const u=R()*2-1,a=R()*6.283,q=Math.sqrt(1-u*u);
@@ -384,6 +371,36 @@ for(let i=n-1;i>=0;i--)p.push(`${i*100/n}% calc(100% - ${j()})`);
 for(let i=n-1;i>0;i--)p.push(`${j()} ${i*100/n}%`);
 return `polygon(${p.join()})`};
 ['write','done','letter'].forEach(id=>document.getElementById(id).style.clipPath=torn());
+// pixel fairies: W wing, w wing shine, H hair, S skin, E eye, D dress, F flower
+const WING=['........','.WW.....','WwwW....','WwwwW...','WwwwwW..','.WwwwwW.','..WWwwW.','..WwwW..','.WwwW...','.WwW....','..W.....'];
+const BODY=['................','......FHHF......','.....HHHHHH.....','.....HSSSSH.....','.....HESSEH.....','.....HSSSSH.....','.......SS.......','......DDDD......','.....SDDDDS.....','......DDDD......','.....DDDDDD.....','....DDDDDDDD....','......S..S......','......S..S......'];
+const px=(rows,col,flip)=>rows.map((r,y)=>[...r].map((ch,x)=>ch==='.'?'':`<rect x="${flip?15-x:x}" y="${y}" width="1" height="1" fill="${col[ch]}"/>`).join('')).join('');
+const fairies=[['#ff7eb6','#ffd1e6','#c2415f'],['#7fd4ff','#d8f4ff','#b6e05a'],['#c59bff','#eadcff','#4ec9a0'],['#ffd166','#fff0c2','#a0522d'],['#8dffb0','#dcffe6','#f08a3c']].map(([w,l,h],i)=>{
+  const col={W:w,w:l,H:h,S:'#ffd7b5',E:'#3a2030',D:w,F:'#fff27a'};
+  $('fairies').insertAdjacentHTML('beforeend',`<svg class="fairy" viewBox="0 0 16 14"><g class="wing">${px(WING,col)}</g><g class="wing r">${px(WING,col,true)}</g>${px(BODY,col)}</svg>`);
+  return {el:$('fairies').lastElementChild,i,x:Math.random()*innerWidth,y:Math.random()*innerHeight,col:w};
+});
+let party=0;
+(function fly(now){
+  requestAnimationFrame(fly);
+  const on=!$('view').hidden;$('fairies').hidden=!on;
+  if(!on)return;
+  const open=!$('letter').hidden,T=(now||0)/1000;
+  const r=$(open?'letter':'lantern').getBoundingClientRect();
+  const top=Math.max(r.top,0),bot=Math.min(r.bottom,innerHeight),cx=r.left+r.width/2,cy=(top+bot)/2;
+  for(const f of fairies){
+    const a=T*(open?1.3:.7)+f.i*1.257;
+    let tx=cx+Math.cos(a)*(r.width/2+25),ty=cy+Math.sin(a)*((bot-top)/2+30);
+    if(!open&&f.i>2){tx=innerWidth*(.5+.45*Math.sin(T*.37+f.i*2));ty=innerHeight*(.5+.45*Math.sin(T*.53+f.i))}
+    tx=Math.min(innerWidth-30,Math.max(30,tx));ty=Math.min(innerHeight-30,Math.max(30,ty));
+    const dx=(tx-f.x)*.04;f.x+=dx;f.y+=(ty-f.y)*.04;
+    const y=f.y+Math.sin(T*5+f.i)*7;
+    f.el.style.transform=`translate(${f.x-29}px,${y-25}px) rotate(${Math.max(-20,Math.min(20,dx*4))}deg)`;
+    f.el.style.filter=`drop-shadow(0 0 9px ${f.col})`;
+    if(Math.random()<(open?.25:.1))bits.push({ox:f.x,oy:y+14,x:0,y:0,z:0,u:Math.random()-.5,v:.5,w:0,l:35,col:f.col});
+  }
+  if(open&&now-party>5000){party=now;fireworks(true)}
+})();
 </script>
 </body>
 </html>
