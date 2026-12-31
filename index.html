@@ -122,6 +122,15 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 #pop{position:fixed;inset:0;z-index:10;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
 #pop>div{max-width:320px;text-align:center;background:#e6d0a4;color:#3d2812;padding:28px;font-size:1.5rem;box-shadow:inset 0 0 40px #6b3f12aa;animation:in .6s}
 #pop p{margin:0}
+#lantern{animation:float3d 6s ease-in-out infinite;transform-origin:center}
+#lantern svg{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s;filter:drop-shadow(0 28px 18px #000c) drop-shadow(0 0 26px #ffd99166)}
+@keyframes float3d{0%,100%{transform:perspective(700px) translateY(0) rotateY(-24deg) rotateX(10deg)}50%{transform:perspective(700px) translateY(-18px) rotateY(24deg) rotateX(-6deg) scale(1.05)}}
+#lantern.no{animation:no .25s 3}
+#lantern.open{animation:jolt .35s,gone .6s 2.1s forwards}
+#friends .kit{filter:drop-shadow(0 10px 8px #000a) drop-shadow(0 0 10px #fff3)}
+#paw svg{filter:drop-shadow(8px 14px 10px #000a)}
+#letter{animation:popup3d 1.2s cubic-bezier(.2,1.4,.5,1)!important}
+@keyframes popup3d{from{opacity:0;transform:perspective(800px) translateY(-80px) rotateX(-85deg) scale(.3)}}
 </style>
 </head>
 <body>
@@ -269,8 +278,6 @@ function write_(text){
 const c=$('sky'),x=c.getContext('2d');let bits=[];
 function size(){c.width=innerWidth;c.height=innerHeight}size();addEventListener('resize',size);
 const R=Math.random;
-const stars=Array.from({length:450},()=>({x:R(),y:R(),p:R()*7}));
-const lamps=Array.from({length:12},()=>({x:R(),y:R(),s:8+R()*16,v:.0004+R()*.0009,p:R()*7}));
 let ac;
 function boom(at){
   const len=ac.sampleRate*1.2,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);
@@ -331,23 +338,44 @@ function sound(){
     o.connect(g).connect(ac.destination);o.start();o.stop(t0+.9);
   }catch(e){}
 }
+const stars=Array.from({length:500},()=>({x:R()*2-1,y:R()*2-1,z:R()}));
 function fireworks(){
   sound();
   if(still)return;
-  for(let b=0;b<14;b++)setTimeout(()=>{
-    const px=R()*c.width,py=R()*c.height*.6,h=R()*360;
-    for(let i=0;i<80;i++){const a=R()*6.283,v=1+R()*5;bits.push({x:px,y:py,u:Math.cos(a)*v,v:Math.sin(a)*v,l:90,col:`hsl(${h+R()*40} 100% 70%)`})}
-  },b*350);
+  for(let k=0;k<14;k++)setTimeout(()=>{
+    const px=c.width*(.15+R()*.7),py=c.height*(.1+R()*.5),h=R()*360,v=4+R()*4;
+    for(let i=0;i<160;i++){
+      const u=R()*2-1,a=R()*6.283,q=Math.sqrt(1-u*u);
+      bits.push({ox:px,oy:py,x:0,y:0,z:0,u:q*Math.cos(a)*v,v:u*v,w:q*Math.sin(a)*v,l:100,col:`hsl(${h+R()*40} 100% ${65+R()*25}%)`});
+    }
+  },k*350);
 }
-let t=0;
+let mx=0,my=0;
+addEventListener('pointermove',e=>{
+  mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;
+  const L=$('lantern');L.style.setProperty('--ry',mx*40+'deg');L.style.setProperty('--rx',-my*30+'deg');
+});
 (function draw(){
   requestAnimationFrame(draw);
-  if(still)return;t+=.016;
+  x.globalCompositeOperation='source-over';
   x.clearRect(0,0,c.width,c.height);
+  const W=c.width/2,H=c.height/2;
   x.fillStyle='#fff';
-  for(const q of stars){x.globalAlpha=.5+.5*Math.sin(t*2+q.p);x.fillRect(q.x*c.width,q.y*c.height,q.p>6?3:q.p>4?2:1,q.p>6?3:q.p>4?2:1)}
-    bits=bits.filter(p=>p.l-->0);
-  for(const p of bits){p.x+=p.u;p.y+=p.v;p.u*=.97;p.v=p.v*.97+.05;x.globalAlpha=p.l/90;x.strokeStyle=p.col;x.lineWidth=3;x.beginPath();x.moveTo(p.x,p.y);x.lineTo(p.x-p.u*3,p.y-p.v*3);x.stroke()}
+  for(const q of stars){
+    q.z-=.0012;if(q.z<.05){q.z=1;q.x=R()*2-1;q.y=R()*2-1}
+    const r=(1-q.z)*2.2+.3;
+    x.globalAlpha=Math.min(1,1.2-q.z);
+    x.beginPath();x.arc(W+(q.x-mx*.08*(1-q.z))*W*.6/q.z,H+(q.y-my*.08*(1-q.z))*H*.6/q.z,r,0,7);x.fill();
+  }
+  x.globalCompositeOperation='lighter';x.lineCap='round';
+  bits=bits.filter(p=>p.l-->0);
+  for(const p of bits){
+    const k=400/(400+p.z),x1=p.ox+p.x*k,y1=p.oy+p.y*k;
+    p.x+=p.u;p.y+=p.v;p.z+=p.w;p.u*=.96;p.w*=.96;p.v=p.v*.96+.07;
+    const k2=400/(400+p.z);
+    x.globalAlpha=Math.min(1,p.l/70);x.strokeStyle=p.col;x.lineWidth=2.6*k2*k2;
+    x.beginPath();x.moveTo(x1,y1);x.lineTo(p.ox+p.x*k2,p.oy+p.y*k2);x.stroke();
+  }
 })();
 const torn=()=>{const p=[],n=34,j=()=>(Math.random()*5).toFixed(1)+'px';
 for(let i=0;i<=n;i++)p.push(`${i*100/n}% ${j()}`);
