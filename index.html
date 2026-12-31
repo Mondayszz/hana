@@ -136,6 +136,9 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 .wing{transform-origin:8px 7px;animation:flap .18s ease-in-out infinite alternate}
 .wing.r{transform-origin:8px 7px}
 @keyframes flap{to{transform:scaleX(.55)}}
+#fairies{position:static}
+.fairy{position:fixed}
+#letter{position:relative;z-index:2}
 </style>
 </head>
 <body>
@@ -255,7 +258,7 @@ addEventListener('hashchange',route);route();
 
 var still=false;
 function write_(text){
-  const box=$('letter');box.textContent='';let n=0;
+  const box=$('letter');box.textContent='';text=text.replace(/[‘’]/g,"'");let n=0;
   for(const w of text.split(/(\s+)/)){
     if(!w.trim()){box.append(w);continue}
     const e=document.createElement('span');e.textContent=w;
@@ -391,11 +394,13 @@ let party=0;
   for(const f of fairies){
     const a=T*(open?1.3:.7)+f.i*1.257;
     let tx=cx+Math.cos(a)*(r.width/2+25),ty=cy+Math.sin(a)*((bot-top)/2+30);
-    if(!open&&f.i>2){tx=innerWidth*(.5+.45*Math.sin(T*.37+f.i*2));ty=innerHeight*(.5+.45*Math.sin(T*.53+f.i))}
+    if(open||f.i>2){const v=open?1.6:1;tx=innerWidth*(.5+.46*Math.sin(T*.37*v+f.i*2.3));ty=innerHeight*(.5+.44*Math.sin(T*.53*v+f.i*1.4))}
+    const depth=open?Math.sin(T*.9+f.i*1.9):.5;
+    f.el.style.zIndex=depth>0?3:1;
     tx=Math.min(innerWidth-30,Math.max(30,tx));ty=Math.min(innerHeight-30,Math.max(30,ty));
     const dx=(tx-f.x)*.04;f.x+=dx;f.y+=(ty-f.y)*.04;
     const y=f.y+Math.sin(T*5+f.i)*7;
-    f.el.style.transform=`translate(${f.x-29}px,${y-25}px) rotate(${Math.max(-20,Math.min(20,dx*4))}deg)`;
+    f.el.style.transform=`translate(${f.x-29}px,${y-25}px) rotate(${Math.max(-20,Math.min(20,dx*4))}deg) scale(${1+depth*.45})`;
     f.el.style.filter=`drop-shadow(0 0 9px ${f.col})`;
     if(Math.random()<(open?.25:.1))bits.push({ox:f.x,oy:y+14,x:0,y:0,z:0,u:Math.random()-.5,v:.5,w:0,l:35,col:f.col});
   }
