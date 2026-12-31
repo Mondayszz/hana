@@ -301,9 +301,9 @@ function crack(){
     });
   }catch(e){}
 }
-var song=new Audio('song.mp3');song.onended=()=>{song.currentTime=46;song.play()};
+var song=new Audio('song.mp3?v=2');song.onended=()=>{song.currentTime=46;song.play()};
 var tune;
-var waiting=new Audio('wait.mp3');waiting.loop=true;waiting.volume=.5;
+var waiting=new Audio('wait.mp3?v=2');waiting.loop=true;waiting.volume=.5;
 function startWaiting(){
   const locked=!document.getElementById('view').hidden&&!document.getElementById('lantern').classList.contains('open');
   if(locked&&document.getElementById('pop').hidden&&waiting.paused){const p=waiting.play();if(p)p.catch(()=>{})}
