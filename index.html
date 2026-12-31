@@ -119,6 +119,9 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 @keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes tilt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
 .kit.a,.kit.b{animation-name:bounce}
+#pop{position:fixed;inset:0;z-index:10;background:#000c;display:flex;align-items:center;justify-content:center;padding:24px}
+#pop>div{max-width:320px;text-align:center;background:#e6d0a4;color:#3d2812;padding:28px;font-size:1.5rem;box-shadow:inset 0 0 40px #6b3f12aa;animation:in .6s}
+#pop p{margin:0}
 </style>
 </head>
 <body>
@@ -160,6 +163,7 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
   <button class="alt" id="back" hidden>Back</button>
 </section>
 </main>
+<div id="pop" role="dialog" aria-modal="true" hidden><div><p id="popText"></p><button id="ok">OK</button></div></div>
 <div id="friends" aria-hidden="true"><svg class="kit a" viewBox="0 0 180 200">
 <g class="tail" fill="none" stroke-linecap="round"><path stroke="#4a302b" stroke-width="24" d="M125 172C178 180 172 128 153 112"/><path stroke="#f5a14f" stroke-width="16" d="M125 172C178 180 172 128 153 112"/></g>
 <path fill="#f5a14f" stroke="#4a302b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" d="M50 115Q30 196 60 192H120Q150 196 130 115Z"/><ellipse cx="90" cy="158" rx="23" ry="31" fill="#fff6ea"/>
@@ -189,7 +193,7 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 
 <script>
 const $=id=>document.getElementById(id);
-const show=id=>(window.stopSong&&stopSong(),clearTimeout(window.pawT),document.getElementById('paw').classList.remove('on'),0)||['write','done','view'].forEach(s=>$(s).hidden=s!==id);
+const show=id=>(document.getElementById('pop').hidden=true,window.stopSong&&stopSong(),clearTimeout(window.pawT),document.getElementById('paw').classList.remove('on'),0)||['write','done','view'].forEach(s=>$(s).hidden=s!==id);
 const pack=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unpack=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
 const today=new Date(), next=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
@@ -210,7 +214,9 @@ function open_(data,preview){
     if(!s){ready=true;clearInterval(timer);$('paw').classList.remove('on');$('clock').textContent='';$('hint').textContent='It’s time. Tap to open it.';}
   };
   timer=setInterval(tick,250);tick();
-  setTimeout(()=>{if(window.startWaiting){waiting.currentTime=0;startWaiting()}},0);
+  $('popText').textContent=ready?'Something for you. It’s ready to open. Turn your sound on 🐾':'Something for you. It won’t open until midnight. Turn your sound on 🐾';
+  $('pop').hidden=false;
+  $('ok').onclick=()=>{$('pop').hidden=true;waiting.currentTime=0;startWaiting()};
   L.onclick=()=>{
     if(!ready){L.className='';void L.offsetWidth;L.className='no';knock();$('hint').textContent='Not yet. Come back at midnight.';
       if(++taps>=3){
@@ -300,7 +306,7 @@ var tune;
 var waiting=new Audio('wait.mp3');waiting.loop=true;waiting.volume=.5;
 function startWaiting(){
   const locked=!document.getElementById('view').hidden&&!document.getElementById('lantern').classList.contains('open');
-  if(locked&&waiting.paused){const p=waiting.play();if(p)p.catch(()=>{})}
+  if(locked&&document.getElementById('pop').hidden&&waiting.paused){const p=waiting.play();if(p)p.catch(()=>{})}
 }
 ['pointerdown','keydown'].forEach(e=>addEventListener(e,startWaiting));
 function musicBox(){
