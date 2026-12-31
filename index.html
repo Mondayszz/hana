@@ -127,7 +127,7 @@ body:has(#view:not([hidden])):has(#letter[hidden]) #friends{display:block}
 <section id="write" hidden>
   <h1>Send a letter that waits for midnight</h1>
   <label for="to">Who is it for?</label><input id="to" maxlength="40" placeholder="their name">
-  <label for="msg">Your letter</label><textarea id="msg" maxlength="1500" placeholder="what should they read first?"></textarea>
+  <label for="msg">Your letter</label><textarea id="msg" maxlength="3000" placeholder="what should they read first?"></textarea>
   <label for="from">Your name</label><input id="from" maxlength="40" placeholder="your name">
   <label for="date">Opens at 00:00 on this date, their local time</label><input id="date" type="date">
   <p id="error" role="alert"></p>
@@ -220,7 +220,7 @@ function open_(data,preview){
       }
       return}
     ready=false;L.className='open';crack();setTimeout(fireworks,450);
-    setTimeout(()=>{L.hidden=true;$('hint').textContent='';write_(data.m+(data.f?'\n\nFrom '+data.f:''));$('letter').hidden=false},still?0:2600);
+    setTimeout(()=>{L.hidden=true;$('hint').textContent='';write_(data.m+(data.f?'\n'+data.f:''));$('letter').hidden=false},still?0:2600);
   };
   L.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();L.click()}};
 }
@@ -256,7 +256,7 @@ function write_(text){
   for(const w of text.split(/(\s+)/)){
     if(!w.trim()){box.append(w);continue}
     const e=document.createElement('span');e.textContent=w;
-    e.style.animationDelay=(.8+Math.min(n++*.12,20))+'s';box.append(e);
+    e.style.animationDelay=(.8+Math.min(n++*.07,20))+'s';box.append(e);
   }
 }
 const c=$('sky'),x=c.getContext('2d');let bits=[];
